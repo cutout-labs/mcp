@@ -52,7 +52,7 @@ server.registerTool(
   {
     title: "Remove image background",
     description:
-      "Remove the background from a local image file or an image URL and save the result to disk. Returns the saved file path. Provide exactly one of input_path or image_url. When several objects or a person and a product appear together, the model may keep or drop some of them (for example a hand holding a product); use roi to restrict the subject area. Parts of a subject hidden behind something else cannot be recovered.",
+      "Remove the background from a local image file or an image URL and save the result to disk. Returns the saved file path. Provide exactly one of input_path or image_url. For a marketplace-style product photo (Amazon, Etsy, Shopify, eBay), use bg_color ffffff, format jpg, scale 86% and position center: the product is centred on pure white and fills 86% of the frame, keeping the photo's aspect ratio. When several objects or a person and a product appear together, the model may keep or drop some of them (for example a hand holding a product); use roi to restrict the subject area. Parts of a subject hidden behind something else cannot be recovered.",
     inputSchema: {
       input_path: z
         .string()
@@ -86,6 +86,24 @@ server.registerTool(
         .boolean()
         .default(false)
         .describe("Crop the output to the subject."),
+      crop_margin: z
+        .string()
+        .optional()
+        .describe(
+          "Space kept around the subject when crop is true, in px or % of the subject: one value for all sides, or 'top right bottom left', e.g. '10%'.",
+        ),
+      scale: z
+        .string()
+        .optional()
+        .describe(
+          "Resize the subject relative to the output, e.g. '86%' to fill 86% of the frame. The subject is centred unless position is set.",
+        ),
+      position: z
+        .string()
+        .optional()
+        .describe(
+          "Place the subject: 'center', or horizontal and vertical offsets in %, e.g. '50% 100%' to sit it at the bottom.",
+        ),
       roi: z
         .string()
         .optional()
@@ -113,6 +131,9 @@ server.registerTool(
     format,
     bg_color,
     crop,
+    crop_margin,
+    scale,
+    position,
     roi,
     clean_edges,
     overwrite,
@@ -141,6 +162,9 @@ server.registerTool(
     form.append("clean_edges", String(clean_edges));
     if (roi) form.append("roi", roi);
     if (bg_color) form.append("bg_color", bg_color);
+    if (crop_margin) form.append("crop_margin", crop_margin);
+    if (scale) form.append("scale", scale);
+    if (position) form.append("position", position);
 
     const response = await fetch(`${API_URL}/v1.0/removebg`, {
       method: "POST",

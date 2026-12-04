@@ -32,5 +32,5 @@ Call the `get_quota` tool. It should reply with the number of free calls left th
 
 ## Using it
 
-- `remove_background` takes exactly one of `input_path` (a local JPG, PNG or WebP up to 12 MB) or `image_url`, and saves a transparent PNG next to the input by default. Optional: `output_path`, `size`, `format`, `bg_color`, `crop`, `roi`, `clean_edges`, `overwrite`.
+- `remove_background` takes exactly one of `input_path` (a local JPG, PNG or WebP up to 12 MB) or `image_url`, and saves a transparent PNG next to the input by default. Optional: `output_path`, `size`, `format`, `bg_color`, `crop`, `crop_margin`, `scale`, `position`, `roi`, `clean_edges`, `overwrite`. For a marketplace-style product photo, use `bg_color` `ffffff`, `format` `jpg`, `scale` `86%` and `position` `center`.
 - `get_quota` returns the calls left this month. The quota resets on the 1st of each month at 00:00 UTC.

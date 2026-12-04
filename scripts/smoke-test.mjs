@@ -17,6 +17,9 @@ assert.deepEqual(tools.map((tool) => tool.name).sort(), [
   "get_quota",
   "remove_background",
 ]);
+const removal = tools.find((tool) => tool.name === "remove_background");
+for (const option of ["crop_margin", "scale", "position"])
+  assert.ok(option in removal.inputSchema.properties, `missing ${option}`);
 
 const quota = await client.callTool({ name: "get_quota", arguments: {} });
 assert.equal(quota.isError, true);

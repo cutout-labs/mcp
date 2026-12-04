@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cutoutlabs",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Remove image backgrounds from local files or URLs and save transparent PNG, WebP or JPG cutouts with Cutout Labs.",
   "author": {
     "name": "Cutout Labs",

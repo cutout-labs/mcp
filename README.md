@@ -23,8 +23,12 @@ No local install? Use the hosted server instead: `https://api.cutoutlabs.com/mcp
 
 ## Tools
 
-- `remove_background`: `input_path` or `image_url`, plus optional `output_path`, `size` (`preview`, `medium`, `hd`, `full`), `format` (`png`, `webp`, `jpg`), `bg_color`, `crop`, `roi` (keep only the subject inside `x1 y1 x2 y2`), `clean_edges` (remove coloured fringes), `overwrite`. Saves the result and returns its path.
+- `remove_background`: `input_path` or `image_url`, plus optional `output_path`, `size` (`preview`, `medium`, `hd`, `full`), `format` (`png`, `webp`, `jpg`), `bg_color`, `crop`, `crop_margin` (space around the subject when cropping), `scale` (subject size relative to the frame, e.g. `86%`), `position` (`center` or `x% y%`), `roi` (keep only the subject inside `x1 y1 x2 y2`), `clean_edges` (remove coloured fringes), `overwrite`. Saves the result and returns its path.
 - `get_quota`: free calls left this month. The quota resets on the 1st of each month at 00:00 UTC.
+
+### Marketplace-style product photos
+
+For Amazon, Etsy, Shopify or eBay listings, ask for `bg_color: "ffffff"`, `format: "jpg"`, `scale: "86%"` and `position: "center"`. The product is centred on pure white and fills 86% of the frame, keeping the photo's aspect ratio. Check each marketplace's current image rules for your category. For fixed square sizes, use the listing presets in the [web editor](https://www.cutoutlabs.com).
 
 ## Limits
 
