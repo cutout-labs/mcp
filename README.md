@@ -1,5 +1,7 @@
 # @cutoutlabs/mcp
 
+[![cutout-labs/mcp MCP server](https://glama.ai/mcp/servers/cutout-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/cutout-labs/mcp)
+
 MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remove image backgrounds from local files or URLs and saves the transparent PNG next to the input.
 
 ## Setup
@@ -20,6 +22,10 @@ MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remo
 ```
 
 No local install? Use the hosted server instead: `https://api.cutoutlabs.com/mcp` with the header `Authorization: Bearer your-key`. The hosted server takes image URLs or base64 and returns the image inline.
+
+## Try it on Glama
+
+Cutout Labs is listed on [Glama](https://glama.ai/mcp/servers/cutout-labs/mcp). There you can browse the server's tools, check its quality score and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
 
 ## Tools
 
