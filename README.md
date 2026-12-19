@@ -15,7 +15,7 @@ MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remo
     "cutoutlabs": {
       "command": "npx",
       "args": ["-y", "@cutoutlabs/mcp"],
-      "env": { "CUTOUTLABS_API_KEY": "your-key" }
+      "env": { "CUTOUTLABS_API_KEY": "your-key", "CUTOUTLABS_ROOT": "/absolute/path/to/images" }
     }
   }
 }
@@ -43,3 +43,9 @@ Inputs up to 12 MB. 150 free images per calendar month per key during launch, an
 ## License
 
 MIT
+
+## Local file permissions
+
+Set `CUTOUTLABS_ROOT` to a dedicated, existing absolute directory you control. Use a private workspace without untrusted writers. Relative paths start there, including URL outputs. Only regular, decodable single-frame JPG, PNG and WebP inputs up to 12 MB and 40 MP are accepted. Output extensions must match the selected format.
+
+Choose a fresh filename. For intentional replacement, the operator must set `CUTOUTLABS_REPLACE_FILE` to the exact absolute output path before starting the server and also approve `overwrite: true` in the tool call. Remove the variable and restart after use. Existing destinations are checked before the API request. Failures after processing, including a full disk, can still consume quota.

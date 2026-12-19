@@ -9,13 +9,14 @@
   },
   "files": [
     "index.js",
-    "README.md"
+    "README.md",
+    "files.js"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs && node --test scripts/files.test.mjs"
   },
   "keywords": [
     "mcp",
@@ -36,6 +37,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "sharp": "^0.34.5",
     "zod": "^4.0.0"
   }
 }
