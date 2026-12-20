@@ -1,6 +1,6 @@
 {
   "name": "@cutoutlabs/mcp",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "description": "MCP server for Cutout Labs: remove image backgrounds from local files or URLs and save transparent PNGs.",
   "mcpName": "com.cutoutlabs/mcp",
   "type": "module",
@@ -9,13 +9,14 @@
   },
   "files": [
     "index.js",
-    "README.md"
+    "README.md",
+    "files.js"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.3.0"
   },
   "scripts": {
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs && node --test scripts/files.test.mjs"
   },
   "keywords": [
     "mcp",
@@ -36,6 +37,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "sharp": "^0.34.5",
     "zod": "^4.0.0"
   }
 }

@@ -2,12 +2,17 @@
 
 [![cutout-labs/mcp MCP server](https://glama.ai/mcp/servers/cutout-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/cutout-labs/mcp)
 
-MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remove image backgrounds from local files or URLs and saves the transparent PNG next to the input.
+MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remove image backgrounds from local files or URLs and saves local cutouts beside their inputs and URL results in the approved folder.
+
+## Upgrading to 0.3.0
+
+Local image tools now require an approved folder. Older npm versions do not enforce this boundary. Check the version your client runs before relying on it. To test this checkout before publication, install dependencies and use `node` with the absolute path to `index.js` instead of the npx command and arguments below.
 
 ## Setup
 
 1. Get a free API key at https://www.cutoutlabs.com/background-removal-api
-2. Add the server to your MCP client (Claude Desktop, Cursor, VS Code, and others):
+2. Use Node.js 20.3 or later. Create a dedicated folder for images and replace the example path with its absolute path. On Windows you can use forward slashes, such as `C:/Cutouts`.
+3. Add the server to your private client settings. If using the plugin manifest, supply both environment variables through the host. Keep keys out of chat and source control.
 
 ```json
 {
@@ -15,7 +20,7 @@ MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remo
     "cutoutlabs": {
       "command": "npx",
       "args": ["-y", "@cutoutlabs/mcp"],
-      "env": { "CUTOUTLABS_API_KEY": "your-key" }
+      "env": { "CUTOUTLABS_API_KEY": "your-key", "CUTOUTLABS_ROOT": "/absolute/path/to/images" }
     }
   }
 }
@@ -43,3 +48,9 @@ Inputs up to 12 MB. 150 free images per calendar month per key during launch, an
 ## License
 
 MIT
+
+## Local file permissions
+
+Set `CUTOUTLABS_ROOT` to a dedicated, existing absolute directory you control. Use a private workspace without untrusted writers. Relative paths start there, including URL outputs. Only regular, decodable single-frame JPG, PNG and WebP inputs up to 12 MB and 40 MP are accepted. Output extensions must match the selected format.
+
+Choose a fresh filename. For intentional replacement, the operator must set `CUTOUTLABS_REPLACE_FILE` to the exact absolute output path before starting the server and also approve `overwrite: true` in the tool call. Remove the variable and restart after use. Existing destinations are checked before the API request. Failures after processing, including a full disk, can still consume quota.

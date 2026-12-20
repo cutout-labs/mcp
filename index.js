@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { access, readFile, stat, writeFile } from "node:fs/promises";
+import { prepareFiles } from "./files.js";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -11,13 +11,6 @@ const API_URL = (
 ).replace(/\/$/, "");
 const API_KEY = process.env.CUTOUTLABS_API_KEY;
 const SIGNUP_URL = "https://www.cutoutlabs.com/background-removal-api";
-const MAX_INPUT_BYTES = 12 * 1024 * 1024;
-const EXTENSIONS = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-};
-
 const text = (value) => ({ content: [{ type: "text", text: value }] });
 const failure = (value) => ({ ...text(value), isError: true });
 const missingKey = () =>
@@ -29,13 +22,6 @@ async function errorMessage(response) {
   const body = await response.json().catch(() => undefined);
   return (
     body?.errors?.[0]?.title ?? `Request failed with HTTP ${response.status}.`
-  );
-}
-
-async function exists(file) {
-  return access(file).then(
-    () => true,
-    () => false,
   );
 }
 
@@ -67,7 +53,7 @@ server.registerTool(
         .string()
         .optional()
         .describe(
-          "Where to save the result. Defaults to '<input name>-no-bg.<ext>' next to the input, or the current directory for URLs.",
+          "Where to save the result. Defaults to '<input name>-no-bg.<ext>' next to the input, or CUTOUTLABS_ROOT for URLs.",
         ),
       size: z
         .enum(["preview", "medium", "hd", "full"])
@@ -119,9 +105,9 @@ server.registerTool(
       overwrite: z
         .boolean()
         .default(false)
-        .describe("Replace output_path if it already exists."),
+        .describe("Replace only the exact file preapproved via CUTOUTLABS_REPLACE_FILE."),
     },
-    annotations: { destructiveHint: false, openWorldHint: true },
+    annotations: { destructiveHint: true, openWorldHint: true },
   },
   async ({
     input_path,
@@ -142,61 +128,46 @@ server.registerTool(
     if (Boolean(input_path) === Boolean(image_url))
       return failure("Provide exactly one of input_path or image_url.");
 
-    const form = new FormData();
-    if (input_path) {
-      const source = path.resolve(input_path);
-      const info = await stat(source).catch(() => undefined);
-      if (!info?.isFile()) return failure(`File not found: ${source}`);
-      if (info.size > MAX_INPUT_BYTES) return failure("Image exceeds 12 MB.");
-      form.append(
-        "image_file",
-        new Blob([await readFile(source)]),
-        path.basename(source),
-      );
-    } else {
-      form.append("image_url", image_url);
+    let files;
+    try {
+      files = await prepareFiles({ input_path, output_path, overwrite, format });
+    } catch (error) {
+      return failure(error.message);
     }
-    form.append("size", size);
-    form.append("format", format);
-    form.append("crop", String(crop));
-    form.append("clean_edges", String(clean_edges));
-    if (roi) form.append("roi", roi);
-    if (bg_color) form.append("bg_color", bg_color);
-    if (crop_margin) form.append("crop_margin", crop_margin);
-    if (scale) form.append("scale", scale);
-    if (position) form.append("position", position);
+    try {
+      const form = new FormData();
+      if (files.input) form.append("image_file", new Blob([files.input]), path.basename(input_path));
+      else form.append("image_url", image_url);
+      form.append("size", size);
+      form.append("format", format);
+      form.append("crop", String(crop));
+      form.append("clean_edges", String(clean_edges));
+      if (roi) form.append("roi", roi);
+      if (bg_color) form.append("bg_color", bg_color);
+      if (crop_margin) form.append("crop_margin", crop_margin);
+      if (scale) form.append("scale", scale);
+      if (position) form.append("position", position);
 
-    const response = await fetch(`${API_URL}/v1.0/removebg`, {
-      method: "POST",
-      headers: { "X-Api-Key": API_KEY },
-      body: form,
-      signal: AbortSignal.timeout(180_000),
-    });
-    if (!response.ok) return failure(await errorMessage(response));
+      const response = await fetch(`${API_URL}/v1.0/removebg`, {
+        method: "POST",
+        headers: { "X-Api-Key": API_KEY },
+        redirect: "error",
+        body: form,
+        signal: AbortSignal.timeout(180_000),
+      });
+      if (!response.ok) return failure(await errorMessage(response));
 
-    const extension =
-      EXTENSIONS[response.headers.get("content-type")] ?? format;
-    const target = path.resolve(
-      output_path ??
-        (input_path
-          ? path.join(
-              path.dirname(input_path),
-              `${path.parse(input_path).name}-no-bg.${extension}`,
-            )
-          : `cutout-${Date.now()}.${extension}`),
-    );
-    if (!overwrite && (await exists(target)))
-      return failure(
-        `${target} already exists. Pass overwrite: true or another output_path.`,
+      await files.publish(response);
+      const target = files.target;
+      const width = response.headers.get("x-width");
+      const height = response.headers.get("x-height");
+      const remaining = response.headers.get("x-quota-remaining");
+      return text(
+        `Saved ${target}${width && height ? ` (${width}×${height})` : ""}. ${remaining ?? "?"} free calls left this month.`,
       );
-    await writeFile(target, Buffer.from(await response.arrayBuffer()));
-
-    const width = response.headers.get("x-width");
-    const height = response.headers.get("x-height");
-    const remaining = response.headers.get("x-quota-remaining");
-    return text(
-      `Saved ${target}${width && height ? ` (${width}×${height})` : ""}. ${remaining ?? "?"} free calls left this month.`,
-    );
+    } finally {
+      await files.close();
+    }
   },
 );
 
@@ -212,6 +183,7 @@ server.registerTool(
     if (!API_KEY) return missingKey();
     const response = await fetch(`${API_URL}/v1.0/account`, {
       headers: { "X-Api-Key": API_KEY },
+      redirect: "error",
       signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) return failure(await errorMessage(response));
