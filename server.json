@@ -8,13 +8,13 @@
     "url": "https://github.com/cutout-labs/mcp",
     "source": "github"
   },
-  "version": "0.2.4",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@cutoutlabs/mcp",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -25,6 +25,11 @@
           "description": "Free Cutout Labs API key from https://www.cutoutlabs.com/background-removal-api",
           "isRequired": true,
           "isSecret": true
+        },
+        {
+          "name": "CUTOUTLABS_ROOT",
+          "description": "Absolute path to a dedicated, existing image folder approved for both reads and writes, including URL outputs.",
+          "isRequired": true
         }
       ]
     }

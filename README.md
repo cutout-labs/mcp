@@ -2,12 +2,17 @@
 
 [![cutout-labs/mcp MCP server](https://glama.ai/mcp/servers/cutout-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/cutout-labs/mcp)
 
-MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remove image backgrounds from local files or URLs and saves the transparent PNG next to the input.
+MCP server for [Cutout Labs](https://www.cutoutlabs.com). It lets AI agents remove image backgrounds from local files or URLs and saves local cutouts beside their inputs and URL results in the approved folder.
+
+## Upgrading to 0.3.0
+
+Local image tools now require an approved folder. Older npm versions do not enforce this boundary. Check the version your client runs before relying on it. To test this checkout before publication, install dependencies and use `node` with the absolute path to `index.js` instead of the npx command and arguments below.
 
 ## Setup
 
 1. Get a free API key at https://www.cutoutlabs.com/background-removal-api
-2. Add the server to your MCP client (Claude Desktop, Cursor, VS Code, and others):
+2. Use Node.js 20.3 or later. Create a dedicated folder for images and replace the example path with its absolute path. On Windows you can use forward slashes, such as `C:/Cutouts`.
+3. Add the server to your private client settings. If using the plugin manifest, supply both environment variables through the host. Keep keys out of chat and source control.
 
 ```json
 {

@@ -4,6 +4,19 @@ import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { version } = require("../package.json");
+const registry = require("../server.json");
+const local = registry.packages[0];
+assert.equal(registry.version, version);
+assert.equal(local.version, version);
+assert.equal(require("../plugin.json").version, version);
+for (const name of ["CUTOUTLABS_API_KEY", "CUTOUTLABS_ROOT"]) {
+  assert.ok(local.environmentVariables.some(item => item.name === name && item.isRequired));
+}
+
 const env = { ...process.env };
 delete env.CUTOUTLABS_API_KEY;
 
