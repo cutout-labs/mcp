@@ -1,10 +1,45 @@
-import { lstat, open, realpath, link, unlink, rename } from "node:fs/promises";
+import { lstat, open, realpath, link, unlink, rename, copyFile, constants } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
 const formats = { png: "png", jpg: "jpeg", webp: "webp" };
-const options = { limitInputPixels: 40_000_000, failOn: "warning" };
+const options = { limitInputPixels: 40_000_000, failOn: "error" };
+
+const MAX_RESPONSE = 64 * 1024 * 1024;
+
+async function readImage(response) {
+  const size = Number(response.headers.get("content-length"));
+  if (!response.body || size > MAX_RESPONSE) {
+    await response.body?.cancel();
+    throw Error("Expected an image of at most 64 MiB.");
+  }
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of response.body) {
+    total += chunk.length;
+    if (total > MAX_RESPONSE) throw Error("Image exceeds 64 MiB.");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, total);
+}
+
+// Prefer atomic publication. On volumes without links, copy exclusively:
+// a concurrent creator must always win, even on the fallback path.
+export async function publishNew(tmp, target, makeLink = link) {
+  try { await makeLink(tmp, target); }
+  catch (error) {
+    if (!["ENOSYS", "ENOTSUP", "EOPNOTSUPP", "EPERM", "EXDEV"].includes(error.code)) throw error;
+    await copyFile(tmp, target, constants.COPYFILE_EXCL);
+  }
+}
+
+async function approvedReplacement(target) {
+  const file = process.env.CUTOUTLABS_REPLACE_FILE;
+  if (!file || !path.isAbsolute(file)) return false;
+  try { return !path.relative(await realpath(file), target); }
+  catch { return false; }
+}
 
 function confined(root, name) {
   const file = path.resolve(root, name);
@@ -62,8 +97,7 @@ export async function prepareFiles({ input_path, output_path, overwrite, format 
   if (before) {
     if (!before.isFile() || before.nlink !== 1 || (source && !path.relative(source, target)))
       throw Error("Unsafe output file.");
-    if (!overwrite || !path.isAbsolute(process.env.CUTOUTLABS_REPLACE_FILE ?? "") ||
-        path.relative(await realpath(process.env.CUTOUTLABS_REPLACE_FILE), target))
+    if (!overwrite || !(await approvedReplacement(target)))
       throw Error("Output already exists. Choose a new name or approve this exact path in CUTOUTLABS_REPLACE_FILE and set overwrite.");
   }
   // Prove the destination is writable before spending a credit. Publish a
@@ -71,16 +105,16 @@ export async function prepareFiles({ input_path, output_path, overwrite, format 
   const tmp = path.join(parent, ".cutout-" + randomUUID());
   const handle = await open(tmp, "wx", 0o600);
   return {
-    input, target,
+    input, target, inputName: source && path.basename(source),
     async publish(response) {
-      const mime = response.headers.get("content-type")?.split(";")[0].trim();
+      const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
       if (mime !== "image/" + formats[format]) throw Error("Unexpected output type.");
-      const bytes = Buffer.from(await response.arrayBuffer());
+      const bytes = await readImage(response);
       await validate(bytes, format);
       await handle.writeFile(bytes);
       await handle.close();
       if (await realpath(parent) !== parent) throw Error("Output folder changed.");
-      if (!before) return link(tmp, target);
+      if (!before) return publishNew(tmp, target);
       const now = await existing(target);
       if (!now || now.ino !== before.ino || now.dev !== before.dev || now.mtimeMs !== before.mtimeMs)
         throw Error("Output changed.");

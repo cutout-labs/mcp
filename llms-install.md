@@ -10,7 +10,7 @@ Ask the user to choose a dedicated existing folder for input and output files. U
 
 ## 2. Add the server
 
-No clone or build is needed. The server runs from npm with `npx` and needs Node.js 20.3 or later (check with `node --version`).
+No clone or build is needed. The server runs from npm with `npx` and needs Node.js 20.9 or later (check with `node --version`).
 
 Add this entry to the MCP settings file (for Cline, `cline_mcp_settings.json`), letting the user replace both placeholders privately:
 

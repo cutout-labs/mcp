@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { prepareFiles } from "../files.js";
+import { prepareFiles, publishNew } from "../files.js";
 
 test("local checks and exclusive output", async t => {
   const root = await mkdtemp(path.join(tmpdir(), "cutout-"));
@@ -25,11 +25,37 @@ test("local checks and exclusive output", async t => {
   assert.equal(await readFile(output,"utf8"),"keep");
   await assert.rejects(prepareFiles(args), /exists/);
   await assert.rejects(prepareFiles({...args, overwrite:true}), /exists/);
+  process.env.CUTOUTLABS_REPLACE_FILE = path.join(root, "missing.png");
+  await assert.rejects(prepareFiles({...args, overwrite:true}), /already exists/);
   process.env.CUTOUTLABS_REPLACE_FILE = output;
   const replacement = await prepareFiles({...args, overwrite:true});
-  await replacement.publish(response());
+  await replacement.publish(new Response(png,{headers:{"Content-Type":"Image/PNG; test=1"}}));
   await replacement.close();
   assert.deepEqual(await readFile(output), png);
+});
+
+test("exclusive copy fallback and bounded response", async t => {
+  const root = await mkdtemp(path.join(tmpdir(), "cutout-drive-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  process.env.CUTOUTLABS_ROOT = root;
+  const tmp = path.join(root, "tmp");
+  const dest = path.join(root, "copy");
+  const unsupported = async () => { throw Object.assign(Error(), {code:"ENOTSUP"}); };
+  await writeFile(tmp, "first");
+  await publishNew(tmp, dest, unsupported);
+  await writeFile(tmp, "second");
+  await assert.rejects(publishNew(tmp, dest, unsupported), {code:"EEXIST"});
+  assert.equal(await readFile(dest, "utf8"), "first");
+  const output = await prepareFiles({format:"png", output_path:"image.png"});
+  try {
+    const headers = {"content-type":"image/png"};
+    await assert.rejects(output.publish(new Response("x", {headers:{...headers,"content-length":"999999999"}})), /64 MiB/);
+    const chunk = new Uint8Array(1024 * 1024);
+    let cancelled = false;
+    const stream = new ReadableStream({pull(c){ c.enqueue(chunk); },cancel(){ cancelled = true; }});
+    await assert.rejects(output.publish(new Response(stream,{headers})), /64 MiB/);
+    assert.ok(cancelled);
+  } finally { await output.close(); }
 });
 
 test("a destination conflict never reaches the metered endpoint", async t => {

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { prepareFiles } from "./files.js";
 import { createRequire } from "node:module";
-import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -136,7 +135,7 @@ server.registerTool(
     }
     try {
       const form = new FormData();
-      if (files.input) form.append("image_file", new Blob([files.input]), path.basename(input_path));
+      if (files.input) form.append("image_file", new Blob([files.input]), files.inputName);
       else form.append("image_url", image_url);
       form.append("size", size);
       form.append("format", format);

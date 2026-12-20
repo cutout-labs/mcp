@@ -13,7 +13,7 @@
     "files.js"
   ],
   "engines": {
-    "node": ">=20.3.0"
+    "node": ">=20.9.0"
   },
   "scripts": {
     "test": "node scripts/smoke-test.mjs && node --test scripts/files.test.mjs"
@@ -37,7 +37,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "zod": "^4.0.0"
   }
 }

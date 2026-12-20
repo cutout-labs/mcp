@@ -11,7 +11,7 @@ Local image tools now require an approved folder. Older npm versions do not enfo
 ## Setup
 
 1. Get a free API key at https://www.cutoutlabs.com/background-removal-api
-2. Use Node.js 20.3 or later. Create a dedicated folder for images and replace the example path with its absolute path. On Windows you can use forward slashes, such as `C:/Cutouts`.
+2. Use Node.js 20.9 or later. Create a dedicated folder for images and replace the example path with its absolute path. On Windows you can use forward slashes, such as `C:/Cutouts`.
 3. Add the server to your private client settings. If using the plugin manifest, supply both environment variables through the host. Keep keys out of chat and source control.
 
 ```json
@@ -40,6 +40,8 @@ Cutout Labs is listed on [Glama](https://glama.ai/mcp/servers/cutout-labs/mcp). 
 ### Marketplace-style product photos
 
 For Amazon, Etsy, Shopify or eBay listings, ask for `bg_color: "ffffff"`, `format: "jpg"`, `scale: "86%"` and `position: "center"`. The product is centred on pure white and fills 86% of the frame, keeping the photo's aspect ratio. Check each marketplace's current image rules for your category. For fixed square sizes, use the listing presets in the [web editor](https://www.cutoutlabs.com).
+
+The local server uses Sharp for full image decoding. Allow npm to install optional native packages for your platform. Output is limited to 64 MiB. Files are private by default. On drives without hard links, exclusive copying protects existing files but a new file may be visible while copying.
 
 ## Limits
 
