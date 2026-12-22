@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
 const formats = { png: "png", jpg: "jpeg", webp: "webp" };
+const MAX_INPUT_PIXELS = 12_000_000;
 const options = { limitInputPixels: 40_000_000, failOn: "error" };
 
 const MAX_RESPONSE = 64 * 1024 * 1024;
@@ -55,9 +56,11 @@ async function existing(file) {
   catch (e) { if (e.code === "ENOENT") return null; throw e; }
 }
 
-async function validate(bytes, format) {
+async function validate(bytes, format, maxPixels = options.limitInputPixels) {
   const image = sharp(bytes, options);
   const meta = await image.metadata();
+  if (meta.width * meta.height > maxPixels)
+    throw Error("Image exceeds " + (maxPixels / 1_000_000) + " MP.");
   if (meta.format !== formats[format] || (meta.pages ?? 1) !== 1)
     throw Error("Expected a single JPG, PNG or WebP matching the file type.");
   await image.stats();
@@ -75,7 +78,7 @@ export async function prepareFiles({ input_path, output_path, overwrite, format 
     if (!Object.hasOwn(formats, ext)) throw Error("Choose a JPG, PNG or WebP.");
     const info = await lstat(source);
     if (!info.isFile() || info.nlink !== 1 || info.size > 12 * 1024 * 1024)
-      throw Error("Expected a regular image up to 12 MB.");
+      throw Error("Expected a regular image up to 12 MiB.");
     const handle = await open(source, "r");
     try {
       const current = await handle.stat();
@@ -83,7 +86,7 @@ export async function prepareFiles({ input_path, output_path, overwrite, format 
         throw Error("Input changed.");
       input = await handle.readFile();
       if (input.length !== info.size) throw Error("Input changed.");
-      await validate(input, ext);
+      await validate(input, ext, MAX_INPUT_PIXELS);
     } finally { await handle.close(); }
   }
   const file = confined(root, output_path ?? (source

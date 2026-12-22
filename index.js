@@ -42,7 +42,7 @@ server.registerTool(
       input_path: z
         .string()
         .optional()
-        .describe("Path to a local JPG, PNG or WebP image (max 12 MB)."),
+        .describe("Path to a local JPG, PNG or WebP image (max 12 MiB and 12 MP)."),
       image_url: z
         .string()
         .url()
