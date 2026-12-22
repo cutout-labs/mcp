@@ -58,7 +58,7 @@ server.registerTool(
         .enum(["preview", "medium", "hd", "full"])
         .default("full")
         .describe(
-          "preview ≈ 0.25 MP, medium 1.5 MP, hd 4 MP, full up to 25 MP.",
+          "preview ≈ 0.25 MP, medium 1.5 MP, hd 4 MP, full up to 12 MP, with a 10 MP cap for transparent PNG. Output never exceeds the input resolution.",
         ),
       format: z.enum(["png", "webp", "jpg"]).default("png"),
       bg_color: z
