@@ -38,5 +38,5 @@ Quota lookup alone does not test folder access. With permission, try a single JP
 
 Use a fresh destination by default. Replacement requires the operator to set `CUTOUTLABS_REPLACE_FILE` to the exact absolute target before starting the server and approve `overwrite: true`. Clear that setting and restart afterwards.
 
-- `remove_background` takes exactly one of `input_path` (a local JPG, PNG or WebP up to 12 MB) or `image_url`, and saves a transparent PNG next to the input by default. Optional: `output_path`, `size`, `format`, `bg_color`, `crop`, `crop_margin`, `scale`, `position`, `roi`, `clean_edges`, `overwrite`. For a marketplace-style product photo, use `bg_color` `ffffff`, `format` `jpg`, `scale` `86%` and `position` `center`.
+- `remove_background` takes exactly one of `input_path` (a local JPG, PNG or WebP up to 12 MB and 12 MP) or `image_url`, and saves a transparent PNG next to the input by default. Optional: `output_path`, `size`, `format`, `bg_color`, `crop`, `crop_margin`, `scale`, `position`, `roi`, `clean_edges`, `overwrite`. For a marketplace-style product photo, use `bg_color` `ffffff`, `format` `jpg`, `scale` `86%` and `position` `center`.
 - `get_quota` returns the calls left this month. The quota resets on the 1st of each month at 00:00 UTC.

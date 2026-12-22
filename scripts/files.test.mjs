@@ -15,6 +15,9 @@ test("local checks and exclusive output", async t => {
   const output = path.join(root, "out.png");
   await writeFile(path.join(root, "in.png"), "invalid");
   await assert.rejects(prepareFiles(args));
+  await writeFile(path.join(root, "in.png"),
+    await sharp({create:{width:4000,height:3001,channels:3,background:"red"}}).png().toBuffer());
+  await assert.rejects(prepareFiles(args), /12 megapixels/);
   await writeFile(path.join(root, "in.png"), png);
   await assert.rejects(prepareFiles({...args, output_path:"../other.png"}));
   const files = await prepareFiles(args);

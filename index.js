@@ -42,7 +42,7 @@ server.registerTool(
       input_path: z
         .string()
         .optional()
-        .describe("Path to a local JPG, PNG or WebP image (max 12 MB)."),
+        .describe("Path to a local JPG, PNG or WebP image (max 12 MB, 12 MP)."),
       image_url: z
         .string()
         .url()
@@ -58,7 +58,7 @@ server.registerTool(
         .enum(["preview", "medium", "hd", "full"])
         .default("full")
         .describe(
-          "preview ≈ 0.25 MP, medium 1.5 MP, hd 4 MP, full up to 25 MP.",
+          "preview ≈ 0.25 MP, medium 1.5 MP, hd 4 MP, full keeps the input's resolution (up to 12 MP; a transparent PNG up to 10 MP).",
         ),
       format: z.enum(["png", "webp", "jpg"]).default("png"),
       bg_color: z
