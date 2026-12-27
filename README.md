@@ -35,7 +35,7 @@ Cutout Labs is listed on [Glama](https://glama.ai/mcp/servers/cutout-labs/mcp). 
 ## Tools
 
 - `remove_background`: `input_path` or `image_url`, plus optional `output_path`, `size` (`preview`, `medium`, `hd`, `full`), `format` (`png`, `webp`, `jpg`), `bg_color`, `crop`, `crop_margin` (space around the subject when cropping), `scale` (subject size relative to the frame, e.g. `86%`), `position` (`center` or `x% y%`), `roi` (keep only the subject inside `x1 y1 x2 y2`), `clean_edges` (remove coloured fringes), `overwrite`. Saves the result and returns its path.
-- `get_quota`: free calls left this month. The quota resets on the 1st of each month at 00:00 UTC.
+- `get_quota`: remaining calls in your API key’s monthly allowance. The check does not consume an image credit. The quota resets on the 1st of each month at 00:00 UTC.
 
 ### Marketplace-style product photos
 
@@ -45,7 +45,7 @@ The local server uses Sharp for full image decoding. Allow npm to install option
 
 ## Limits
 
-Inputs up to 12 MiB and 12 MP. 150 free images per calendar month per key during launch, and 10 requests per minute.
+Inputs up to 12 MiB and 12 MP. The free API plan allows 150 images per calendar month per key and 10 requests per minute, shared across the MCP server and REST API. The web editor has a separate free daily allowance. See [pricing](https://www.cutoutlabs.com/pricing) for current limits and plan availability.
 
 ## License
 

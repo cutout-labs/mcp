@@ -88,3 +88,35 @@ test("a destination conflict never reaches the metered endpoint", async t => {
   assert.equal((await call()).isError,true);
   assert.equal(calls,1);
 });
+
+
+test("quota uses the API key's monthly allowance without making a removal request", async t => {
+  const { createServer } = await import("node:http");
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
+  const requests = [];
+  const api = createServer((req, res) => {
+    requests.push({ method: req.method, url: req.url, key: req.headers["x-api-key"] });
+    res.writeHead(200, {"Content-Type":"application/json"});
+    res.end(JSON.stringify({data:{attributes:{api:{free_calls:1997}}}}));
+  });
+  await new Promise(resolve => api.listen(0, "127.0.0.1", resolve));
+  const client = new Client({name:"quota-test",version:"1.0.0"});
+  t.after(async () => {
+    await client.close();
+    api.close();
+  });
+  await client.connect(new StdioClientTransport({command:process.execPath,args:["index.js"],env:{
+    CUTOUTLABS_API_KEY:"mock",
+    CUTOUTLABS_API_URL:"http://127.0.0.1:" + api.address().port,
+  }}));
+  const { tools } = await client.listTools();
+  const quota = tools.find(tool => tool.name === "get_quota");
+  assert.match(quota.description, /monthly allowance/);
+  assert.match(quota.description, /does not consume an image credit/);
+  assert.equal(quota.annotations.readOnlyHint, true);
+  const result = await client.callTool({name:"get_quota",arguments:{}});
+  assert.ok(!result.isError);
+  assert.equal(result.content[0].text, "1997 monthly API calls remaining. Resets on the 1st at 00:00 UTC.");
+  assert.deepEqual(requests, [{method:"GET",url:"/v1.0/account",key:"mock"}]);
+});

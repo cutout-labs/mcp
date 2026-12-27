@@ -162,7 +162,7 @@ server.registerTool(
       const height = response.headers.get("x-height");
       const remaining = response.headers.get("x-quota-remaining");
       return text(
-        `Saved ${target}${width && height ? ` (${width}×${height})` : ""}. ${remaining ?? "?"} free calls left this month.`,
+        `Saved ${target}${width && height ? ` (${width}×${height})` : ""}. ${remaining ?? "?"} monthly API calls remaining.`,
       );
     } finally {
       await files.close();
@@ -173,9 +173,9 @@ server.registerTool(
 server.registerTool(
   "get_quota",
   {
-    title: "Check remaining free calls",
+    title: "Check remaining monthly API calls",
     description:
-      "Return how many free remove_background calls remain this month for the API key. The quota resets on the 1st of each month at 00:00 UTC.",
+      "Return the remaining remove_background calls in this API key’s monthly allowance. This check does not consume an image credit. The quota resets on the 1st of each month at 00:00 UTC.",
     annotations: { readOnlyHint: true },
   },
   async () => {
@@ -187,8 +187,9 @@ server.registerTool(
     });
     if (!response.ok) return failure(await errorMessage(response));
     const body = await response.json();
+    // remove.bg-compatible free_calls is the remaining allowance, on any plan.
     return text(
-      `${body.data.attributes.api.free_calls} free calls left this month. Resets on the 1st at 00:00 UTC.`,
+      `${body.data.attributes.api.free_calls} monthly API calls remaining. Resets on the 1st at 00:00 UTC.`,
     );
   },
 );
