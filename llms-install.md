@@ -30,7 +30,7 @@ Keep any servers already in the file.
 
 ## 3. Check that it works
 
-Call the `get_quota` tool. It should reply with the number of free calls left this month. If it says `CUTOUTLABS_API_KEY is not set` or `Invalid API key`, check the key in the settings file and restart the server.
+Call the `get_quota` tool. It should reply with the number of monthly API calls remaining. If it says `CUTOUTLABS_API_KEY is not set` or `Invalid API key`, check the key in the settings file and restart the server.
 
 Quota lookup alone does not test folder access. With permission, try a single JPG, PNG or WebP inside the approved folder with a new output name. This consumes one image on success.
 
